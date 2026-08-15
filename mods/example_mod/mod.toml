@@ -1,0 +1,14 @@
+[mod]
+id = "example"
+name = "Example Gameplay"
+version = "0.1.0"
+authors = ["wecs"]
+
+[engine]
+api = "^0.5"
+
+[capabilities]
+filesystem = "own-assets"
+
+[entry]
+wasm = "target/wasm32-wasip2/release/example_mod.wasm"

@@ -1,0 +1,17 @@
+[mod]
+id = "regen-addon"
+name = "Regen Addon"
+version = "0.1.0"
+authors = ["wecs"]
+
+[engine]
+api = "^0.5"
+
+[dependencies]
+example = "^0.1"
+
+[capabilities]
+filesystem = "own-assets"
+
+[entry]
+wasm = "target/wasm32-wasip2/release/addon_regen.wasm"

@@ -1,0 +1,17 @@
+[mod]
+id = "pacman-bonus"
+name = "Bonus Fruit"
+version = "0.1.0"
+authors = ["wecs"]
+
+[engine]
+api = "^0.5"
+
+[dependencies]
+pacman = "^0.1"
+
+[capabilities]
+filesystem = "own-assets"
+
+[entry]
+wasm = "target/wasm32-wasip2/release/pacman_bonus.wasm"

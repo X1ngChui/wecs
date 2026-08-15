@@ -1,0 +1,13 @@
+# Shared gameplay-neutral maze logic, used by the pacman mod and the
+# autopilot mod. Plain rlib; compiles for both wasm and native.
+[workspace]
+
+[package]
+name = "pacman_core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# Ecosystem-compat proof: the stock `rand` crate inside a wasm mod. Entropy
+# comes from getrandom -> wasi:random, which the host links for every guest.
+rand = { version = "0.9", features = ["small_rng"] }

@@ -1,0 +1,20 @@
+[mod]
+id = "pacman-autopilot"
+name = "Autopilot"
+version = "0.1.0"
+authors = ["wecs"]
+# Soft ordering: load after the bonus mod when it is installed, so the
+# try-import of its Fruit component resolves — without requiring it to exist.
+load-after = ["pacman-bonus", "pacman-portals", "pacman-bricks"]
+
+[engine]
+api = "^0.5"
+
+[dependencies]
+pacman = "^0.1"
+
+[capabilities]
+filesystem = "own-assets"
+
+[entry]
+wasm = "target/wasm32-wasip2/release/pacman_autopilot.wasm"

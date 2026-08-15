@@ -1,0 +1,20 @@
+# Standalone workspace (guest targets wasm32-wasip2).
+[workspace]
+
+[package]
+name = "pacman_bonus"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wecs_guest = { path = "../../crates/wecs_guest" }
+pacman_core = { path = "../pacman_core" }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true

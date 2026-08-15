@@ -1,0 +1,19 @@
+[package]
+name = "wecs_host"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+wecs_protocol = { path = "../wecs_protocol" }
+wecs_manifest = { path = "../wecs_manifest" }
+bevy_ecs = "0.19"
+bevy_app = "0.19"
+wasmtime = "47"
+wasmtime-wasi = "47"
+anyhow = "1"
+thiserror = "2"
+semver = "1"
+
+[[bin]]
+name = "wecs_host"
+path = "src/main.rs"

@@ -1,0 +1,3 @@
+; Shadow ghost tuning, read at load time.
+; count (1-3): how many extra ghosts to add
+1

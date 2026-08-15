@@ -1,0 +1,17 @@
+# Standalone workspace: this crate is guest-side (compiled to wasm32-wasip2 as
+# part of a mod), so it deliberately stays out of the host workspace.
+[workspace]
+
+[package]
+name = "wecs_guest"
+version = "0.1.0"
+edition = "2024"
+description = "SDK for writing WECS mods: Bevy-style API over the wecs:host WIT world"
+
+[dependencies]
+wit-bindgen = "0.60"
+wecs_protocol = { path = "../wecs_protocol" }
+wecs_guest_macros = { path = "../wecs_guest_macros" }
+bytemuck = "1"
+serde = { version = "1", features = ["derive"] }
+postcard = { version = "1", features = ["use-std"] }

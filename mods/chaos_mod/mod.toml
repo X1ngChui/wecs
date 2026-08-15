@@ -1,0 +1,13 @@
+[mod]
+id = "chaos"
+name = "Chaos (sandbox test mod)"
+version = "0.1.0"
+authors = ["wecs"]
+
+[engine]
+api = "^0.5"
+
+# Deliberately no capabilities: any asset read is a violation.
+
+[entry]
+wasm = "target/wasm32-wasip2/release/chaos_mod.wasm"

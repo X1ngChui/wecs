@@ -1,0 +1,16 @@
+# Standalone workspace: proc-macro support crate for wecs_guest.
+[workspace]
+
+[package]
+name = "wecs_guest_macros"
+version = "0.1.0"
+edition = "2024"
+description = "Derive macros for WECS mod components and events"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = "1"

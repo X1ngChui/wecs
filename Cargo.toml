@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wecs_protocol",
+    "crates/wecs_manifest",
+    "crates/wecs_host",
+    "crates/wecs_engine",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+
+[profile.release]
+lto = "thin"

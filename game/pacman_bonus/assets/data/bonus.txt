@@ -1,0 +1,4 @@
+; Bonus fruit tuning, read at load time.
+; trigger_pellets  points  lifetime_s
+; (the fruit's position is derived from the generated maze, not tuned here)
+70 300 9.0

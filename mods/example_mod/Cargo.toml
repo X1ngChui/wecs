@@ -1,0 +1,21 @@
+# Standalone workspace (guest targets wasm32-wasip2; keeps feature unification
+# separate from the host workspace).
+[workspace]
+
+[package]
+name = "example_mod"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wecs_guest = { path = "../../crates/wecs_guest" }
+# Serialized components derive Serialize/Deserialize, which expand to ::serde.
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true

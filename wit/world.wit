@@ -1,0 +1,126 @@
+package wecs:host@0.5.0;
+
+/// ECS bridge interface, M4.
+/// The hot path (per-frame system calls) does not go through these fine-grained
+/// functions; it uses the batched buffers of `run-system` instead.
+/// Buffer wire format lives in crates/wecs_protocol (version 1).
+///
+/// Namespacing: component/event/system names a mod registers are automatically
+/// prefixed with `<mod-id>::` by the host. Cross-mod references (imports,
+/// `run-before`/`run-after`) use the full `<mod-id>::<name>` form; a
+/// `run-before`/`run-after` string without `::` refers to the mod's own system.
+interface ecs {
+    /// Which host schedule a system runs in.
+    enum schedule {
+        /// Runs exactly once, before the first frame.
+        startup,
+        /// Runs every frame.
+        update,
+        /// Runs on the fixed timestep (may run 0..n times per frame).
+        fixed-update,
+    }
+
+    enum access {
+        read,
+        write,
+    }
+
+    /// One fetched component column of a system's query.
+    record term {
+        comp: u32,
+        %access: access,
+    }
+
+    /// Query filters that do not fetch data.
+    variant filter {
+        /// Entity must have the component.
+        require(u32),
+        /// Entity must not have the component.
+        exclude(u32),
+        /// Component must have changed since this system last ran.
+        /// The component must also appear in `query` or `require`.
+        changed(u32),
+    }
+
+    /// Full declaration of a mod system.
+    record system-desc {
+        name: string,
+        schedule: schedule,
+        query: list<term>,
+        filters: list<filter>,
+        /// Systems this one must run before/after (see namespacing note).
+        run-before: list<string>,
+        run-after: list<string>,
+        /// Event types delivered in this system's snapshot.
+        events-read: list<u32>,
+        /// Global (singleton) components: the unique instance of each is
+        /// delivered alongside the query snapshot, independent of which entity
+        /// carries it. Writes go back through the mutation buffer. A system may
+        /// declare singletons with an empty `query`; it then runs once per tick.
+        singletons: list<term>,
+    }
+
+    /// One column of spawn data: bytes for `count` entities, tightly packed.
+    record spawn-column {
+        comp: u32,
+        data: list<u8>,
+    }
+
+    /// Define a new dynamic component (POD, stored as raw bytes). The name is
+    /// namespaced to this mod. Returns the component id.
+    register-component: func(name: string, size: u32) -> u32;
+
+    /// Reference a component defined by another mod, by full name. Traps if it
+    /// does not exist or its size differs.
+    import-component: func(full-name: string, size: u32) -> u32;
+
+    /// Soft variant for optional integrations: none if the component is not
+    /// registered (the other mod is not installed). Still traps on a size
+    /// mismatch — that is a layout bug, not an absence.
+    try-import-component: func(full-name: string, size: u32) -> option<u32>;
+
+    /// Define a new dynamic event type (POD payload, namespaced).
+    register-event: func(name: string, size: u32) -> u32;
+
+    /// Reference an event type defined by another mod, by full name.
+    import-event: func(full-name: string, size: u32) -> u32;
+
+    /// Register a system. The host builds a snapshot per its declaration each
+    /// time the owning schedule runs, and calls `run-system`.
+    register-system: func(desc: system-desc);
+
+    /// Batched spawn: every column must cover exactly `count` entities.
+    /// Returns entity bits.
+    spawn-batch: func(count: u32, columns: list<spawn-column>) -> list<u64>;
+
+    /// Batched despawn.
+    despawn-batch: func(entities: list<u64>);
+
+    /// Read a (small, data-style) asset by `mod://<mod-id>/<path>` url.
+    /// Returns none if the asset does not exist. Heavy media assets should be
+    /// referenced by path and loaded host-side instead.
+    read-asset: func(url: string) -> option<list<u8>>;
+}
+
+world wecs-mod {
+    import ecs;
+
+    /// One-time initialization: register components/events/systems.
+    /// `config` is a host-provided opaque blob (may be empty).
+    export init: func(config: list<u8>);
+
+    /// System invocation: `input` is a snapshot buffer; returns a mutation
+    /// buffer (formats defined in wecs_protocol). `name` is the mod-local
+    /// system name (without the namespace prefix).
+    export run-system: func(name: string, input: list<u8>) -> list<u8>;
+
+    /// Savegame migration hook: called when a save contains component
+    /// `full-name` (owned by this mod) whose stored size differs from the
+    /// current registration. Return the re-encoded bytes (must match the
+    /// current size) or none to drop the component from that entity.
+    export migrate-component: func(
+        full-name: string,
+        old-size: u32,
+        data: list<u8>,
+    ) -> option<list<u8>>;
+}

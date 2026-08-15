@@ -1,0 +1,8 @@
+pacman=1
+pacman-autopilot=0
+pacman-bonus=1
+pacman-bricks=1
+pacman-fever=1
+pacman-portals=1
+pacman-shadow=0
+pacman-trail=1
